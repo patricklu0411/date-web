@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Date? 🍜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose:    #e8386d;
+      --rose-dk: #c0204e;
+      --blush:   #fce8ef;
+      --cream:   #fffaf8;
+      --ink:     #1e0a14;
+      --muted:   #9e7a88;
+      --card-bg: rgba(255,255,255,0.72);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════
+       ANIMATED GRADIENT BACKGROUND
+    ═══════════════════════════════ */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, #fff0f5 0%, #fce8ef 40%, #fdf4ff 70%, #fff8f0 100%);
+    }
+    .bg-orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55;
+      animation: drift ease-in-out infinite alternate;
+    }
+    .bg-orb.o1 { width: 500px; height: 500px; background: #fbbdd1; top: -120px; left: -100px; animation-duration: 9s; }
+    .bg-orb.o2 { width: 380px; height: 380px; background: #e8b4f8; bottom: -80px; right: -80px; animation-duration: 11s; }
+    .bg-orb.o3 { width: 280px; height: 280px; background: #ffd6a5; top: 40%; left: 60%; animation-duration: 7s; }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* floating petals */
+    .petal { position: fixed; pointer-events: none; font-size: 14px; opacity: 0; z-index: 1;
+      animation: petalFall linear infinite; }
+    @keyframes petalFall {
+      0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.6; }
+      85%  { opacity: 0.4; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════
+       PROGRESS DOTS
+    ═══════════════════════════════ */
+    .progress {
+      position: fixed; top: 28px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 8px; z-index: 200;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #dbb8c4; transition: all .4s cubic-bezier(.34,1.56,.64,1);
+    }
+    .dot.active { background: var(--rose); width: 24px; border-radius: 4px; }
+    .dot.done   { background: var(--rose-dk); }
+
+    /* ═══════════════════════════════
+       CARD
+    ═══════════════════════════════ */
+    .card {
+      position: relative; z-index: 10;
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 32px;
+      padding: 56px 48px;
+      max-width: 540px; width: 92vw;
+      box-shadow: 0 2px 0 rgba(255,255,255,.8) inset,
+                  0 32px 80px rgba(180,50,100,.1),
+                  0 8px 24px rgba(180,50,100,.06);
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════
+       TYPOGRAPHY
+    ═══════════════════════════════ */
+    .serif { font-family: 'Cormorant Garamond', serif; }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 7vw, 3.2rem);
+      font-weight: 600; color: var(--ink);
+      line-height: 1.15; margin-bottom: 8px;
+    }
+    .page-title em { color: var(--rose); font-style: italic; }
+
+    .page-sub {
+      font-size: .9rem; color: var(--muted);
+      letter-spacing: .01em; margin-bottom: 40px;
+      font-weight: 400;
+    }
+
+    /* ═══════════════════════════════
+       PAGE 1 — INVITATION
+    ═══════════════════════════════ */
+    .seal {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: linear-gradient(135deg, #f9a8d4, #e8386d);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px; margin: 0 auto 28px;
+      box-shadow: 0 8px 24px rgba(232,56,109,.3), 0 2px 0 rgba(255,255,255,.6) inset;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); box-shadow: 0 8px 24px rgba(232,56,109,.3); }
+      50%      { transform: scale(1.05); box-shadow: 0 12px 32px rgba(232,56,109,.45); }
+    }
+
+    .btn-pair { display: flex; justify-content: center; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #f472b6, #e8386d);
+      color: #fff; border: none;
+      padding: 16px 44px; border-radius: 100px;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+      cursor: pointer; letter-spacing: .02em;
+      box-shadow: 0 4px 20px rgba(232,56,109,.4), 0 1px 0 rgba(255,255,255,.3) inset;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-yes:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 28px rgba(232,56,109,.5); }
+
+    #noBtn {
+      background: rgba(255,255,255,.6);
+      color: var(--muted); border: 1.5px solid #e8d0d8;
+      padding: 16px 36px; border-radius: 100px;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+      cursor: pointer; letter-spacing: .02em;
+      position: fixed; z-index: 300;
+      transition: left .25s cubic-bezier(.34,1.56,.64,1), top .25s cubic-bezier(.34,1.56,.64,1);
+      backdrop-filter: blur(8px);
+    }
+
+    /* ═══════════════════════════════
+       PAGE 2 — SCHEDULE
+    ═══════════════════════════════ */
+    .field-group { margin-bottom: 20px; text-align: left; }
+    .field-label {
+      font-size: .78rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 8px; display: block;
+    }
+
+    input[type="date"] {
+      width: 100%; padding: 14px 18px;
+      border: 1.5px solid #f0dae3; border-radius: 14px;
+      font-family: 'DM Sans', sans-serif; font-size: .95rem; color: var(--ink);
+      background: rgba(255,255,255,.7); outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      -webkit-appearance: none;
+    }
+    input[type="date"]:focus { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(232,56,109,.1); }
+
+    .time-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .time-opt {
+      border: 1.5px solid #f0dae3; border-radius: 12px;
+      padding: 12px 14px; cursor: pointer; text-align: left;
+      background: rgba(255,255,255,.6); transition: all .18s;
+    }
+    .time-opt:hover { border-color: #f9a8d4; background: rgba(255,240,248,.7); }
+    .time-opt.selected { border-color: var(--rose); background: rgba(232,56,109,.07); }
+    .time-opt .t-time { font-weight: 600; font-size: .9rem; color: var(--ink); }
+    .time-opt .t-note { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+    /* ═══════════════════════════════
+       PAGE 3 — FOOD
+    ═══════════════════════════════ */
+    .food-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 10px; margin-bottom: 28px;
+    }
+    .food-item {
+      border: 1.5px solid #f0dae3; border-radius: 18px;
+      padding: 18px 8px 14px;
+      cursor: pointer; transition: all .2s cubic-bezier(.34,1.56,.64,1);
+      background: rgba(255,255,255,.55);
+      position: relative; overflow: hidden;
+    }
+    .food-item::before {
+      content: ''; position: absolute; inset: 0; border-radius: 17px;
+      background: linear-gradient(135deg, rgba(244,114,182,.15), rgba(232,56,109,.08));
+      opacity: 0; transition: opacity .2s;
+    }
+    .food-item:hover { transform: translateY(-3px) scale(1.03); border-color: #f9a8d4; }
+    .food-item:hover::before { opacity: 1; }
+    .food-item.selected {
+      border-color: var(--rose); background: rgba(232,56,109,.06);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(232,56,109,.15);
+    }
+    .food-item.selected::before { opacity: 1; }
+    .food-check {
+      position: absolute; top: 8px; right: 8px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--rose); color: #fff;
+      font-size: 10px; display: none;
+      align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(232,56,109,.4);
+    }
+    .food-item.selected .food-check { display: flex; }
+    .food-emoji { font-size: 44px; margin-bottom: 8px; line-height: 1; display: block; }
+    .food-img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; margin-bottom: 8px; }
+    .food-name { font-size: .75rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+
+    /* ═══════════════════════════════
+       PRIMARY BUTTON
+    ═══════════════════════════════ */
+    .btn-primary {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, #f472b6, #e8386d);
+      color: #fff; border: none; border-radius: 14px;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+      cursor: pointer; letter-spacing: .02em;
+      box-shadow: 0 4px 20px rgba(232,56,109,.35), 0 1px 0 rgba(255,255,255,.25) inset;
+      transition: transform .2s, box-shadow .2s, opacity .2s;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(232,56,109,.45); }
+    .btn-primary:disabled { opacity: .45; cursor: default; }
+
+    /* ═══════════════════════════════
+       PAGE 4 — CONFIRMATION
+    ═══════════════════════════════ */
+    .confetti-row { font-size: 36px; margin-bottom: 16px; animation: bounce .6s ease infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+    .plan-box {
+      background: linear-gradient(135deg, rgba(255,240,248,.8), rgba(255,248,254,.8));
+      border: 1px solid rgba(232,56,109,.15);
+      border-radius: 20px; padding: 24px; margin: 28px 0;
+      text-align: left;
+    }
+    .plan-row { display: flex; gap: 16px; align-items: flex-start; }
+    .plan-row + .plan-row { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(232,56,109,.1); }
+    .plan-icon-wrap {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .plan-label { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+    .plan-val { font-size: 1rem; font-weight: 600; color: var(--ink); }
+    .plan-sub { font-size: .85rem; color: var(--muted); }
+
+    .ps-note {
+      font-size: .8rem; color: var(--muted); font-style: italic;
+      line-height: 1.6; margin-bottom: 28px;
+    }
+    .ps-note strong { color: var(--rose); font-style: normal; font-weight: 600; }
+
+    .btn-copy {
+      width: 100%; padding: 16px;
+      background: var(--ink); color: #fff;
+      border: none; border-radius: 14px;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+      cursor: pointer; letter-spacing: .02em;
+      transition: transform .2s, background .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-copy:hover { transform: translateY(-2px); background: #3d1527; }
+
+    /* ═══════════════════════════════
+       PAGE SYSTEM
+    ═══════════════════════════════ */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* page enter animation */
+    .card { animation: cardIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* divider */
+    .divider { height: 1px; background: linear-gradient(90deg,transparent,#f0c8d8,transparent); margin: 24px 0; }
+  </style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="bg-canvas">
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress" id="progress">
+  <div class="dot active" id="d0"></div>
+  <div class="dot" id="d1"></div>
+  <div class="dot" id="d2"></div>
+  <div class="dot" id="d3"></div>
+</div>
+
+<!-- NO BUTTON (floats outside card) -->
+<button id="noBtn">No thanks</button>
+
+<!-- ══════════ PAGE 1 ══════════ -->
+<div id="page1" class="page active">
+  <div class="card">
+    <div class="seal">💌</div>
+    <h1 class="page-title">Will you go on a<br/><em>date</em> with me?</h1>
+    <p class="page-sub">I promise it'll be worth it&nbsp;✨</p>
+    <div class="btn-pair">
+      <button class="btn-yes" onclick="goTo(2)">Yes, obviously 💕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 2 ══════════ -->
+<div id="page2" class="page">
+  <div class="card">
+    <h1 class="page-title">When are<br/>you <em>free?</em></h1>
+    <p class="page-sub">pick a day that works for you</p>
+
+    <div class="field-group">
+      <label class="field-label">📅 &nbsp;Pick a day</label>
+      <input type="date" id="dateInput" />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">🕐 &nbsp;What time?</label>
+      <div class="time-grid" id="timeGrid">
+        <div class="time-opt" data-val="5:00 PM" onclick="selectTime(this)">
+          <div class="t-time">5:00 PM</div>
+          <div class="t-note">eating with the retirees 👴</div>
+        </div>
+        <div class="time-opt" data-val="6:00 PM" onclick="selectTime(this)">
+          <div class="t-time">6:00 PM</div>
+          <div class="t-note">perfect golden hour 🌅</div>
+        </div>
+        <div class="time-opt" data-val="7:00 PM" onclick="selectTime(this)">
+          <div class="t-time">7:00 PM</div>
+          <div class="t-note">classic dinner time 🍽️</div>
+        </div>
+        <div class="time-opt" data-val="8:00 PM" onclick="selectTime(this)">
+          <div class="t-time">8:00 PM</div>
+          <div class="t-note">fashionably late 💅</div>
+        </div>
+        <div class="time-opt" data-val="9:00 PM" onclick="selectTime(this)">
+          <div class="t-time">9:00 PM</div>
+          <div class="t-note">late night vibes 🌙</div>
+        </div>
+        <div class="time-opt" data-val="afternoon" onclick="selectTime(this)">
+          <div class="t-time">Afternoon</div>
+          <div class="t-note">boba run first ☀️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <button class="btn-primary" id="p2btn" onclick="goTo(3)" disabled>next →</button>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 3 ══════════ -->
+<div id="page3" class="page">
+  <div class="card">
+    <h1 class="page-title">What are we<br/><em>feeling?</em></h1>
+    <p class="page-sub">pick as many as you want 🍜</p>
+
+    <div class="food-grid">
+      <div class="food-item" data-food="牛肉麵 Beef Noodles" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Taiwanese_beef_noodle_soup.jpg/240px-Taiwanese_beef_noodle_soup.jpg" alt="Beef Noodle Soup" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🍜</span>
+        <div class="food-name">Beef Noodle Soup</div>
+      </div>
+      <div class="food-item" data-food="小籠包 Xiaolongbao" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Xiaolongbao_-_ANKO.jpg/240px-Xiaolongbao_-_ANKO.jpg" alt="Xiaolongbao" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🥟</span>
+        <div class="food-name">Xiaolongbao</div>
+      </div>
+      <div class="food-item" data-food="蔥油餅 Scallion Pancake" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Scallion_pancake.jpg/240px-Scallion_pancake.jpg" alt="Scallion Pancake" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🥞</span>
+        <div class="food-name">Scallion Pancake</div>
+      </div>
+      <div class="food-item" data-food="鹹酥雞 Popcorn Chicken" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Taiwanese_popcorn_chicken.jpg/240px-Taiwanese_popcorn_chicken.jpg" alt="Popcorn Chicken" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🍗</span>
+        <div class="food-name">Popcorn Chicken</div>
+      </div>
+      <div class="food-item" data-food="滷肉飯 Braised Pork Rice" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Lu_rou_fan_%28Taiwan%29.jpg/240px-Lu_rou_fan_%28Taiwan%29.jpg" alt="Braised Pork Rice" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🍱</span>
+        <div class="food-name">Braised Pork Rice</div>
+      </div>
+      <div class="food-item" data-food="臭豆腐 Stinky Tofu" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Stinky_tofu_fried.jpg/240px-Stinky_tofu_fried.jpg" alt="Stinky Tofu" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🫕</span>
+        <div class="food-name">Stinky Tofu</div>
+      </div>
+      <div class="food-item" data-food="蚵仔麵線 Oyster Vermicelli" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Oyster_vermicelli.jpg/240px-Oyster_vermicelli.jpg" alt="Oyster Vermicelli" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🍝</span>
+        <div class="food-name">Oyster Vermicelli</div>
+      </div>
+      <div class="food-item" data-food="火鍋 Hot Pot" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Chinese_Hot_Pot.jpg/240px-Chinese_Hot_Pot.jpg" alt="Hot Pot" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🍲</span>
+        <div class="food-name">Hot Pot</div>
+      </div>
+      <div class="food-item" data-food="珍珠奶茶 Boba" onclick="toggleFood(this)">
+        <div class="food-check">✓</div>
+        <img class="food-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Bubble_tea_--_3.jpg/240px-Bubble_tea_--_3.jpg" alt="Boba" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+        <span class="food-emoji" style="display:none">🧋</span>
+        <div class="food-name">Boba 🤍</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="p3btn" onclick="goTo(4)" disabled>let's go →</button>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 4 ══════════ -->
+<div id="page4" class="page">
+  <div class="card">
+    <div class="confetti-row">🎉</div>
+    <h1 class="page-title">It's a <em>date!</em></h1>
+
+    <p class="ps-note" id="psNote"></p>
+
+    <div class="plan-box">
+      <div class="plan-row">
+        <div class="plan-icon-wrap">📅</div>
+        <div>
+          <div class="plan-label">When</div>
+          <div class="plan-val" id="cfDate"></div>
+          <div class="plan-sub" id="cfTime"></div>
+        </div>
+      </div>
+      <div class="plan-row">
+        <div class="plan-icon-wrap">🍜</div>
+        <div>
+          <div class="plan-label">We're eating</div>
+          <div class="plan-val" id="cfFood"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-copy" onclick="copyPlan()">
+      <span>📋</span> Copy plan &amp; text me
+    </button>
+  </div>
+</div>
+
+<script>
+  /* ── Wikipedia food photos ── */
+  const wikiTitles = {
+    'Beef Noodle Soup':    'Beef_noodle_soup',
+    'Xiaolongbao':         'Xiaolongbao',
+    'Scallion Pancake':    'Cong_you_bing',
+    'Popcorn Chicken':     'Taiwanese_popcorn_chicken',
+    'Braised Pork Rice':   'Lu_rou_fan',
+    'Stinky Tofu':         'Stinky_tofu',
+    'Oyster Vermicelli':   'Oyster_vermicelli',
+    'Hot Pot':             'Hot_pot',
+    'Boba':                'Bubble_tea'
+  };
+
+  document.querySelectorAll('.food-item').forEach(item => {
+    const name = item.querySelector('.food-name').textContent.replace(' 🤍','').trim();
+    const page = wikiTitles[name];
+    if (!page) return;
+    const img = item.querySelector('.food-img');
+    const fallback = item.querySelector('.food-emoji');
+    fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${page}`)
+      .then(r => r.json())
+      .then(d => {
+        const src = d.thumbnail && d.thumbnail.source;
+        if (src) { img.src = src; img.style.display = 'block'; if(fallback) fallback.style.display='none'; }
+        else { img.style.display='none'; if(fallback) fallback.style.display='block'; }
+      })
+      .catch(() => { img.style.display='none'; if(fallback) fallback.style.display='block'; });
+  });
+
+  /* ── floating petals ── */
+  const petals = ['🌸','🌺','✨','💮','🫧'];
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petals[i % petals.length];
+    p.style.cssText = `left:${Math.random()*100}vw; animation-duration:${10+Math.random()*14}s; animation-delay:${Math.random()*12}s; font-size:${11+Math.random()*10}px;`;
+    document.body.appendChild(p);
+  }
+
+  /* ── No button escape ── */
+  const noBtn = document.getElementById('noBtn');
+
+  function placeNo() {
+    const card = document.querySelector('#page1 .card');
+    const r = card.getBoundingClientRect();
+    noBtn.style.left = (r.left + r.width/2 + 12) + 'px';
+    noBtn.style.top  = (r.top + r.height - 72) + 'px';
+  }
+  window.addEventListener('load', placeNo);
+  window.addEventListener('resize', placeNo);
+
+  noBtn.addEventListener('mouseenter', () => {
+    const m = 20, bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+    noBtn.style.left = (m + Math.random()*(window.innerWidth-bw-m*2)) + 'px';
+    noBtn.style.top  = (m + Math.random()*(window.innerHeight-bh-m*2)) + 'px';
+  });
+
+  /* ── page nav ── */
+  function goTo(n) {
+    if (n === 4) buildConfirm();
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const pg = document.getElementById('page'+n);
+    pg.classList.add('active');
+    // re-trigger card animation
+    const card = pg.querySelector('.card');
+    card.style.animation = 'none';
+    card.offsetHeight; // reflow
+    card.style.animation = '';
+
+    updateDots(n);
+    window.scrollTo(0,0);
+    if (n === 1) setTimeout(placeNo, 50);
+    else noBtn.style.display = 'none';
+  }
+
+  function updateDots(n) {
+    for (let i = 0; i < 4; i++) {
+      const d = document.getElementById('d'+i);
+      d.className = 'dot' + (i===n-1?' active': i<n-1?' done':'');
+    }
+  }
+
+  /* ── page 2 ── */
+  const dateInput = document.getElementById('dateInput');
+  const p2btn = document.getElementById('p2btn');
+  let selTime = '';
+
+  dateInput.addEventListener('change', checkP2);
+
+  function selectTime(el) {
+    document.querySelectorAll('.time-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selTime = el.dataset.val;
+    checkP2();
+  }
+
+  function checkP2() { p2btn.disabled = !(dateInput.value && selTime); }
+
+  /* ── page 3 ── */
+  const chosen = new Set();
+  const p3btn = document.getElementById('p3btn');
+
+  function toggleFood(el) {
+    const f = el.dataset.food;
+    if (chosen.has(f)) { chosen.delete(f); el.classList.remove('selected'); }
+    else               { chosen.add(f);    el.classList.add('selected'); }
+    p3btn.disabled = chosen.size === 0;
+  }
+
+  /* ── page 4 ── */
+  function buildConfirm() {
+    const [y,m,d] = dateInput.value.split('-').map(Number);
+    const dt = new Date(y, m-1, d);
+    const days   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const sfx = [,'st','nd','rd'][d%10] && ![11,12,13].includes(d%100) ? [,'st','nd','rd'][d%10] : 'th';
+    document.getElementById('cfDate').textContent = `${days[dt.getDay()]}, ${months[m-1]} ${d}${sfx}`;
+    document.getElementById('cfTime').textContent = `at ${selTime}`;
+    document.getElementById('cfFood').textContent = [...chosen].map(f => f.split(' ').slice(1).join(' ')).join(' · ');
+    document.getElementById('psNote').innerHTML =
+      `i built this for you instead of texting like a normal person.<br><strong>no big deal.</strong> you're just worth it 💌`;
+  }
+
+  function copyPlan() {
+    const date = document.getElementById('cfDate').textContent;
+    const time = document.getElementById('cfTime').textContent;
+    const food = document.getElementById('cfFood').textContent;
+    const txt = `💌 It's a date!\n\n📅 ${date} ${time}\n🍜 ${food}\n\n(yes i made a website. yes it was for you. yes i'd do it again.)`;
+    navigator.clipboard.writeText(txt).then(() => {
+      const b = document.querySelector('.btn-copy');
+      b.innerHTML = '<span>✅</span> Copied! Go text me~';
+      setTimeout(() => { b.innerHTML = '<span>📋</span> Copy plan &amp; text me'; }, 2800);
+    });
+  }
+</script>
+</body>
+</html>
